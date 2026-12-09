@@ -1,2 +1,119 @@
 # Monpay
 Bank
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MonPay - ТӨРМӨНХ</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #eef1f5; display: flex; justify-content: center; min-height: 100vh; }
+        .app-container { width: 100%; max-width: 420px; background-color: #f7f8fa; min-height: 100vh; position: relative; padding-bottom: 75px; box-shadow: 0 0 25px rgba(0,0,0,0.08); overflow-x: hidden; }
+        .header { background: linear-gradient(135deg, #0066ff 0%, #0044cc 100%); color: white; padding: 20px 18px 25px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .brand { font-weight: 800; font-size: 20px; letter-spacing: 0.5px; }
+        .greeting { font-size: 13px; opacity: 0.9; }
+        .user-name { font-size: 16px; font-weight: 700; margin-top: 2px; }
+        .card-box { background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 18px; padding: 16px; }
+        .card-top { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; margin-bottom: 12px; }
+        .card-badges span { background: rgba(255,255,255,0.25); padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; margin-left: 4px; }
+        .balance-label { font-size: 12px; opacity: 0.85; }
+        .balance-amount { font-size: 28px; font-weight: 800; margin: 4px 0 16px; }
+        .main-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .action-btn { background: white; color: #0052cc; border: none; padding: 11px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .section { padding: 16px 16px 0; }
+        .loan-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+        .pill { background: white; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #333; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+        .kaos-banner { background: linear-gradient(90deg, #1a1a2e, #16213e); color: white; border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+        .kaos-banner button { background: #0066ff; color: white; border: none; padding: 6px 14px; border-radius: 10px; font-weight: 600; font-size: 12px; cursor: pointer; }
+        .ny-banner { background: linear-gradient(135deg, #d90429, #ef233c); color: white; border-radius: 16px; padding: 14px 16px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(217, 4, 41, 0.25); }
+        .services-title { font-size: 15px; font-weight: 700; color: #1f2937; margin: 18px 0 12px; }
+        .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; background: white; padding: 16px 10px; border-radius: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .service-item { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+        .service-icon { width: 44px; height: 44px; background: #f0f5ff; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 6px; }
+        .service-name { font-size: 11px; color: #374151; font-weight: 500; line-height: 1.2; }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 420px; background: white; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #e5e7eb; z-index: 10; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #6b7280; cursor: pointer; font-weight: 600; }
+        .nav-item.active { color: #0066ff; }
+        .nav-item span { font-size: 18px; margin-bottom: 2px; }
+        .screen { display: none; position: fixed; top: 0; width: 100%; max-width: 420px; height: 100vh; background: #f7f8fa; z-index: 50; flex-direction: column; overflow-y: auto; }
+        .screen.active { display: flex; }
+        .screen-header { background: white; padding: 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eee; font-weight: 700; font-size: 16px; }
+        .back-btn { background: none; border: none; font-size: 20px; cursor: pointer; padding: 0 8px; }
+        .transfer-display { background: white; padding: 24px 16px; text-align: center; margin: 12px; border-radius: 18px; }
+        .amount-input-box { font-size: 36px; font-weight: 800; color: #111; margin: 10px 0; }
+        .limit-text { font-size: 12px; color: #6b7280; }
+        .transfer-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px; margin-bottom: 10px; }
+        .t-tab { padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; }
+        .t-tab.primary { background: #0066ff; color: white; }
+        .t-tab.secondary { background: #e5e7eb; color: #374151; }
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; margin-top: auto; background: white; }
+        .key { padding: 16px; font-size: 22px; font-weight: 600; background: #f3f4f6; border: none; border-radius: 12px; cursor: pointer; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
+        .modal-overlay.active { display: flex; }
+        .modal-card { background: white; width: 100%; max-width: 360px; border-radius: 20px; padding: 20px; position: relative; }
+        .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 18px; cursor: pointer; color: #666; }
+        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+        .detail-row span:first-child { color: #6b7280; }
+        .detail-row span:last-child { font-weight: 700; color: #111; }
+        .full-btn { width: 100%; background: #0066ff; color: white; border: none; padding: 14px; border-radius: 14px; font-weight: 700; font-size: 15px; margin-top: 16px; cursor: pointer; }
+        .promo-card { background: white; border-radius: 16px; padding: 14px; margin: 10px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .claim-btn { background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .claim-btn:disabled { background: #9ca3af; }
+        .topup-input { width: 100%; padding: 12px; font-size: 18px; border: 1px solid #d1d5db; border-radius: 12px; margin-top: 12px; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <div class="header-top">
+            <div>
+                <div class="greeting">Өглөөний мэнд ⌄</div>
+                <div class="user-name">ТӨРМӨНХ</div>
+            </div>
+            <div class="brand">MonPay</div>
+        </div>
+        <div class="card-box">
+            <div class="card-top">
+                <span>Виртуал карт</span>
+                <div class="card-badges"><span>VISA</span><span>UnionPay</span></div>
+            </div>
+            <div class="balance-label">Дансны үлдэгдэл:</div>
+            <div class="balance-amount" id="balanceDisplay">1,080.00₮</div>
+            <div class="main-actions">
+                <button class="action-btn" onclick="openScreen('transferScreen')">⇄ Гүйлгээ</button>
+                <button class="action-btn" onclick="openModal('topupModal')">◉ Цэнэглэх</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="loan-pills">
+            <div class="pill">Урт хугацаат</div>
+            <div class="pill">Богино</div>
+            <div class="pill">Бүх төрлийн</div>
+        </div>
+
+        <div class="kaos-banner">
+            <div>
+                <strong style="font-size:16px;">KAOS ®</strong>
+                <div style="font-size:11px; opacity:0.8;">Онцгой үйлчилгээ</div>
+            </div>
+            <button onclick="serviceClick('KAOS')">Нээх &gt;</button>
+        </div>
+
+        <div class="ny-banner" onclick="openScreen('nyScreen')">
+            <div>
+                <h4 style="font-size:15px;">🎄 Шинэ жил 2027</h4>
+                <p style="font-size:11px; opacity:0.9;">✨ БАЯРЫН УРАМШУУЛАЛ — Бэлгийн хайрцгаа нээх</p>
+            </div>
+            <span style="font-size:24px;">🎁</span>
+        </div>
+
+        <div class="services-title">Үйлчилгээ</div>
+        <div class="services-grid">
+            <div class="service-item" onclick="serviceClick('Дата авах')"><div class="service-icon">📶</div><div class="service-name">Дата авах</div></div>
+            <div class="service-item" onclick="serviceClick('Ярья-ярья')"><div class="service-icon">📞</div><div class="service-name">Ярья-ярья</div></div>
+            <div class="service-item" onclick="serviceClick('Free 100mb')"><div class="service-icon">🎁</div><div class="service-name">Free 100mb</div></div>
+            <div class="service-item" onclick="openScreen('nyScreen')"><div class="service-icon">🎄</div><div class="service-name">Шинэ жил</div></div>
